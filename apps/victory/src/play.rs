@@ -380,7 +380,21 @@ fn settings(o: &Play, menu: &[(String, String)], streamline: Option<&Path>) -> (
     }
     let mut set = |k: &str, v: &str| drop(s.insert(k.to_owned(), v.to_owned()));
     set("VICTORY_FRAME_INTERVAL_US", &(1_000_000.0 / f64::from(fps)).round().to_string());
+    // Settings that should NEVER be overridden by victory-settings.txt (system-critical)
+    let protected_settings = [
+        "VICTORY_RELAY_COPY",
+        "VICTORY_WAIT_RESIDENT",
+        "VICTORY_HEAP_SYNC_FIRST",
+        "VICTORY_HEAP_SYNC_AT_SUBMIT",
+        "VICTORY_LIBRARY_MAP",
+        "VICTORY_LIBRARY_HANDLE",
+        "VICTORY_LIBRARY_TRIM",
+        "VICTORY_LIBRARY_STATIC_SAMPLERS",
+    ];
     for (k, v) in menu.iter().filter(|(k, _)| !k.starts_with("VICTORY_MENU_")) {
+        if protected_settings.contains(&k.as_str()) {
+            continue;
+        }
         if v.is_empty() {
             s.remove(k);
         } else {

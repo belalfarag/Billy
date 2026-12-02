@@ -145,8 +145,20 @@ if ($FgType -ne 'dlss' -and ($FrameGen -or ($FrameGenReady -and -not $NoFrameGen
     if (-not $settings.VICTORY_TEXTURE_ROOM_PERCENT) { $settings.VICTORY_TEXTURE_ROOM_PERCENT = if ($FrameGen) { '80' } else { '86' } }
 }
 if ($fpsWanted -gt 0) { $settings.VICTORY_FRAME_INTERVAL_US = [string][int][math]::Round(1000000 / $fpsWanted) }
+# Settings that should NEVER be overridden by victory-settings.txt (system-critical)
+$protectedSettings = @(
+    'VICTORY_RELAY_COPY',
+    'VICTORY_WAIT_RESIDENT',
+    'VICTORY_HEAP_SYNC_FIRST',
+    'VICTORY_HEAP_SYNC_AT_SUBMIT',
+    'VICTORY_LIBRARY_MAP',
+    'VICTORY_LIBRARY_HANDLE',
+    'VICTORY_LIBRARY_TRIM',
+    'VICTORY_LIBRARY_STATIC_SAMPLERS'
+)
 foreach ($k in $menu.Keys) {
     if ($k -like 'VICTORY_MENU_*') { continue }
+    if ($protectedSettings -contains $k) { continue }  # skip protected settings
     if ($menu[$k]) { $settings[$k] = $menu[$k] } else { $settings.Remove($k) }
 }
 foreach ($k in $More.Keys) { $settings[$k] = $More[$k] }
