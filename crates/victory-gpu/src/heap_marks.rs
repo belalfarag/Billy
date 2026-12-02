@@ -32,7 +32,7 @@ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 /// Whether the switch is on.
 pub(crate) fn on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| crate::switch::on("VICTORY_HEAP_SYNC_AT_SUBMIT"))
+    *ON.get_or_init(|| std::env::var_os("VICTORY_HEAP_SYNC_AT_SUBMIT").is_none_or(|v| v != "0"))
 }
 
 /// With rounds `asked` asked for and `done` done (one runs at a time, in

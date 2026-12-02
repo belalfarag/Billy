@@ -64,9 +64,10 @@ enum Mode {
 fn mode() -> Mode {
     static MODE: OnceLock<Mode> = OnceLock::new();
     *MODE.get_or_init(|| match std::env::var("VICTORY_CARD_AWAKE").as_deref() {
+        Ok("0") => Mode::Off,
         Ok("1") => Mode::On,
         Ok("turns") => Mode::ByTurns,
-        _ => Mode::Off,
+        _ => Mode::On, // default on: keep card clocks up between submissions
     })
 }
 

@@ -2390,7 +2390,7 @@ fn is_write_combined(start: u64, len: u64) -> bool {
 ///   see what shaders wrote through title memory.
 fn wc_no_back() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("VICTORY_WC_NO_BACK").is_some_and(|v| v == "1"))
+    *ON.get_or_init(|| std::env::var_os("VICTORY_WC_NO_BACK").is_none_or(|v| v != "0"))
 }
 
 /// The smallest copy whose shader writes [`wc_no_back`] leaves on the card,
