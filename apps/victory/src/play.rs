@@ -380,7 +380,7 @@ fn settings(o: &Play, menu: &[(String, String)], streamline: Option<&Path>) -> (
     }
     let mut set = |k: &str, v: &str| drop(s.insert(k.to_owned(), v.to_owned()));
     set("VICTORY_FRAME_INTERVAL_US", &(1_000_000.0 / f64::from(fps)).round().to_string());
-    // Settings that should NEVER be overridden by victory-settings.txt (system-critical)
+    // Settings that should NEVER be overridden by saved or command-line settings (system-critical)
     let protected_settings = [
         "VICTORY_RELAY_COPY",
         "VICTORY_WAIT_RESIDENT",
@@ -402,7 +402,12 @@ fn settings(o: &Play, menu: &[(String, String)], streamline: Option<&Path>) -> (
         }
     }
     for (k, v) in o.more.iter().filter_map(|m| m.split_once('=')) {
-        s.insert(k.trim().to_owned(), v.trim().to_owned());
+        let k = k.trim();
+        if protected_settings.contains(&k) {
+            println!("Ignoring --set {k}: this compatibility setting is protected for stability.");
+            continue;
+        }
+        s.insert(k.to_owned(), v.trim().to_owned());
     }
     // For the menu: what it shows as the current choices.
     let mut set = |k: &str, v: &str| drop(s.insert(k.to_owned(), v.to_owned()));
