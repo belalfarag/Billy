@@ -57,7 +57,7 @@ const SETTINGS: &[(&str, &str)] = &[
     ("VICTORY_THIN", "1"),
     ("VICTORY_JOIN_PARTS", "8"),
     ("VICTORY_RELAY", "2"),
-    ("VICTORY_RELAY_COPY", "1"),
+    ("VICTORY_RELAY_COPY", "0"),
     ("VICTORY_WIDE_BACK", "1"),
     ("VICTORY_CARD_REHASH_RUNS", "1"),
     ("VICTORY_JOIN_COPIES", "1"),
