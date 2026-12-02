@@ -2124,7 +2124,7 @@ fn staging(resource: This, copy: &crate::resource::HostTexture, first: u32) -> O
     let mut map = STAGING.lock().unwrap_or_else(|e| e.into_inner());
     let map = map.get_or_insert_with(HashMap::new);
     if let Some(s) = map.get(&(resource as usize))
-        && s.first <= first.max(copy.base)
+        && s.first == first
         && s.serial == copy.serial
     {
         return Some(s.clone());

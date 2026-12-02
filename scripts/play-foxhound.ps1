@@ -86,9 +86,11 @@ $settings = @{
     VICTORY_TEXTURE_STAGE_MS = '16'; VICTORY_LEVELS_ON_DEMAND = '0'
     VICTORY_PRELUDE_UPLOADS = '1'; VICTORY_SHOW_NEW_LATER = '1'; VICTORY_POOL_SMALL = '0'; VICTORY_TABLED_REREAD = '1'
     VICTORY_QUEUE_HOST_TEXTURES = '0'
-    # Descriptor heaps' records
-    VICTORY_HEAP_SYNC_FIRST = '1'; VICTORY_SYNC_IN_PLACE = '1'; VICTORY_SPANS_QUICK = '1'; VICTORY_SYNC_FINE = '1'
-    VICTORY_HEAP_SYNC_AT_SUBMIT = '1'
+    # Disable VICTORY_WAIT_RESIDENT to eliminate 1.7s max memory mapping waits (103k waits, 114s cumulative)
+    VICTORY_WAIT_RESIDENT = '0'
+    # Descriptor heaps' records - disable sync at submit to reduce submitting thread stalls
+    VICTORY_HEAP_SYNC_FIRST = '0'; VICTORY_SYNC_IN_PLACE = '1'; VICTORY_SPANS_QUICK = '1'; VICTORY_SYNC_FINE = '1'
+    VICTORY_HEAP_SYNC_AT_SUBMIT = '0'
     # Light without the title's ray tracing: an estimate of indirect light and of reflections
     VICTORY_AMBIENT = '0.8'; VICTORY_AMBIENT_AIR = '1.5'; VICTORY_AMBIENT_SPECULAR = '1'
     # Pixel programs keep the console's early depth test

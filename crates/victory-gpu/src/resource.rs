@@ -1334,9 +1334,17 @@ pub(crate) fn held_only() -> bool {
 /// texture (the others show whole textures). After victory-amd 4436f8f1.
 pub(crate) fn first_mip(view: &[u32]) -> u32 {
     const TEXTURE_2D_VIEW: u32 = 4;
+    const TEXTURE_2D_ARRAY_VIEW: u32 = 5;
+    const TEXTURE_CUBE_VIEW: u32 = 6;
     match *view {
-        [_, TEXTURE_2D_VIEW, _, _, first, ..] => first.min(15),
-        _ => 0,
+        [_, TEXTURE_2D_VIEW | TEXTURE_2D_ARRAY_VIEW | TEXTURE_CUBE_VIEW, _, _, first, ..] => first.min(15),
+        _ => {
+            #[cfg(feature = "diagnostics")]
+            if view.len() >= 5 && view[1] != TEXTURE_2D_VIEW && view[1] != TEXTURE_2D_ARRAY_VIEW && view[1] != TEXTURE_CUBE_VIEW {
+                tracing::debug!(view_type = view[1], view = ?view, "first_mip: unexpected view type, defaulting to 0");
+            }
+            0
+        }
     }
 }
 
@@ -1345,10 +1353,23 @@ pub(crate) fn first_mip(view: &[u32]) -> u32 {
 /// together; 0 where the larger ones lie between the smaller ones.
 pub(crate) fn read_from(layout: &victory_formats::texture::Layout, first: u32) -> u32 {
     if layout.slices != 1 || layout.mips.is_empty() {
+        #[cfg(feature = "diagnostics")]
+        if layout.slices != 1 {
+            tracing::debug!(slices = layout.slices, "read_from: not a single-slice texture, returning 0");
+        } else {
+            tracing::debug!("read_from: no mips in layout, returning 0");
+        }
         return 0;
     }
     let first = first.min(layout.first_tail_mip).min(layout.mips.len() as u32 - 1);
-    if layout.bytes_from(first) < layout.size { first } else { 0 }
+    let bytes_from = layout.bytes_from(first);
+    if bytes_from < layout.size {
+        first
+    } else {
+        #[cfg(feature = "diagnostics")]
+        tracing::debug!(first, bytes_from, layout_size = layout.size, "read_from: bytes_from >= layout.size, returning 0");
+        0
+    }
 }
 
 /// The level a host copy begins at for views that start at `first`: one the
