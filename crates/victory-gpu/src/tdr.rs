@@ -6,6 +6,12 @@
 //! device removal it could report. With 1 the timeout is a blue screen. Both
 //! are set by hand (often to keep slow frames from being reset), so the log
 //! names them; raising `TdrDelay` is what gives slow frames room.
+//!
+//! The default `TdrDelay` of 2 seconds may be too low for this compatibility
+//! layer's workload. A GPU timeout can cause a device removal (0x887A0005),
+//! but the removal reason must be checked before attributing a particular crash
+//! to TDR. Recommended for testing: `TdrDelay=60` or higher. Run
+//! `scripts/set-tdr.ps1` as Administrator to configure.
 
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
 use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_DWORD, RegGetValueW};
@@ -32,6 +38,12 @@ impl Tdr {
             delay: dword("TdrDelay"),
             ddi_delay: dword("TdrDdiDelay"),
         }
+    }
+
+    /// Returns true if TDR settings are likely to cause device removals for
+    /// this workload (delay < 30 seconds).
+    pub(crate) fn is_problematic(&self) -> bool {
+        self.delay.is_none_or(|d| d < 30)
     }
 
     /// What a hung GPU would do to the PC with these values, when that is
@@ -84,7 +96,7 @@ fn shown(value: Option<u32>) -> String {
 }
 
 /// Logs the values, and warns when a GPU hang would freeze the PC or stop
-/// it with a blue screen.
+/// it with a blue screen. Also warns if TdrDelay is too low for this workload.
 pub(crate) fn log() {
     let tdr = Tdr::read();
     tracing::info!(
@@ -95,6 +107,14 @@ pub(crate) fn log() {
     );
     if let Some(warning) = tdr.warning() {
         tracing::warn!("{warning}");
+    }
+    if tdr.is_problematic() {
+        let delay = tdr.delay.unwrap_or(2);
+        tracing::warn!(
+            "TdrDelay is {delay}s (default 2), which may be too short for the compatibility layer's \
+             workload. This does not prove TDR caused a device removal. For testing, consider 60s or \
+             higher with `scripts/set-tdr.ps1` (Administrator; reboot required)."
+        );
     }
 }
 
@@ -142,4 +162,15 @@ mod tests {
         assert_eq!(shown(None), "default");
         assert_eq!(shown(Some(60)), "60");
     }
+
+    #[test]
+    fn problematic_delay_is_detected() {
+        assert!(Tdr { delay: Some(2), ..Default::default() }.is_problematic());
+        assert!(Tdr { delay: Some(29), ..Default::default() }.is_problematic());
+        assert!(!Tdr { delay: Some(30), ..Default::default() }.is_problematic());
+        assert!(!Tdr { delay: Some(60), ..Default::default() }.is_problematic());
+        // Missing = default 2 seconds = problematic
+        assert!(Tdr { delay: None, ..Default::default() }.is_problematic());
+    }
+
 }
