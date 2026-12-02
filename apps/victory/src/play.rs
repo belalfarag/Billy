@@ -110,6 +110,12 @@ const SETTINGS: &[(&str, &str)] = &[
     ("VICTORY_LEAVE_OUT", "02384a60fda6f2d0,731a39171b568298"),
     // Pipelines the title makes are written down, for `victory warm`
     ("VICTORY_PIPELINE_BOOK", "1"),
+    // Pipeline library: keep mapped (faster loads), keep handle open (survives save), trim unused pages
+    ("VICTORY_LIBRARY_MAP", "1"),
+    ("VICTORY_LIBRARY_HANDLE", "1"),
+    ("VICTORY_LIBRARY_TRIM", "1"),
+    // Static samplers: load/store from library too (driver cache on disk makes recompile quick)
+    ("VICTORY_LIBRARY_STATIC_SAMPLERS", "1"),
     // Memory stack (skornuta): texture slots left unused are given back, old command allocators
     // are taken anew, small buffers share card memory (off since .8; on again 2026-11-28)
     ("VICTORY_SLOT_EVICT", "1"),

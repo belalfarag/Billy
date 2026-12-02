@@ -99,6 +99,10 @@ $settings = @{
     VICTORY_LEAVE_OUT = '02384a60fda6f2d0,731a39171b568298'
     # Pipelines the title makes are written down, so `victory warm` can make them ahead
     VICTORY_PIPELINE_BOOK = '1'
+    # Pipeline library: keep mapped (faster loads), keep handle open (survives save), trim unused pages
+    VICTORY_LIBRARY_MAP = '1'; VICTORY_LIBRARY_HANDLE = '1'; VICTORY_LIBRARY_TRIM = '1'
+    # Static samplers: load/store from library too (driver cache on disk makes recompile quick)
+    VICTORY_LIBRARY_STATIC_SAMPLERS = '1'
     # Memory stack (skornuta): unused texture slots given back, old allocators taken anew, small buffers packed
     VICTORY_SLOT_EVICT = '1'
     VICTORY_ALLOCATOR_TRIM = '1'
